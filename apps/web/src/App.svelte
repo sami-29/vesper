@@ -17,6 +17,7 @@
   import PanicCover from "./components/PanicCover.svelte";
   import SettingsDrawer from "./components/SettingsDrawer.svelte";
   import VaultSearchModal from "./components/VaultSearchModal.svelte";
+  import VesperLogo from "./components/VesperLogo.svelte";
 
   let theme = $state<Theme>("after-dark");
   let mode = $state<Mode>("watch");
@@ -190,7 +191,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <span class="mark">VESPER</span>
+        <span class="mark"><VesperLogo size={24} />VESPER</span>
         <nav class="modes" aria-label="Media modes">
           <button class={{ active: mode === "watch" }} onclick={() => switchMode("watch")}>
             Watch
@@ -349,6 +350,9 @@
   }
 
   .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
     font-family: var(--font-display);
     font-size: 22px;
     font-weight: 700;

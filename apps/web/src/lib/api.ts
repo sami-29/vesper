@@ -106,8 +106,31 @@ export interface HealthResponse {
   sources_count: number;
 }
 
+function detectApiBase(): string {
+  if (typeof window === "undefined") return "";
+  const { origin, protocol } = window.location;
+  if (
+    "__TAURI_INTERNALS__" in window ||
+    protocol === "tauri:" ||
+    origin === "http://tauri.localhost" ||
+    origin === "https://tauri.localhost"
+  ) {
+    return "http://127.0.0.1:8420";
+  }
+  return "";
+}
+
+export const API_BASE = detectApiBase();
+
+export function apiUrl(path: string): string {
+  if (API_BASE && path.startsWith("/")) {
+    return `${API_BASE}${path}`;
+  }
+  return path;
+}
+
 async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
+  const res = await fetch(apiUrl(path), {
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     ...init
   });
@@ -146,10 +169,16 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ display_name: displayName, source_id: sourceId, followed })
     }),
-  resolveStream: (sourceId: string, itemId: string) =>
-    requestJson<ResolvedStream>(
+  resolveStream: async (sourceId: string, itemId: string) => {
+    const resolved = await requestJson<ResolvedStream>(
       `/api/v1/resolve/${encodeURIComponent(sourceId)}/${encodeURIComponent(itemId)}`
-    ),
+    );
+    return {
+      ...resolved,
+      storyboard_vtt: resolved.storyboard_vtt ? apiUrl(resolved.storyboard_vtt) : null,
+      streams: resolved.streams.map((s) => ({ ...s, url: apiUrl(s.url) }))
+    };
+  },
   listMarkers: (canonicalKey: string) =>
     requestJson<Marker[]>(`/api/v1/vault/markers?item=${encodeURIComponent(canonicalKey)}`),
   saveMarker: (payload: {
@@ -165,7 +194,7 @@ export const api = {
       body: JSON.stringify(payload)
     }),
   deleteMarker: async (id: string) => {
-    const res = await fetch(`/api/v1/vault/markers/${encodeURIComponent(id)}`, {
+    const res = await fetch(apiUrl(`/api/v1/vault/markers/${encodeURIComponent(id)}`), {
       method: "DELETE"
     });
     if (!res.ok) throw new Error(`Failed to delete marker (${res.status})`);
@@ -176,7 +205,7 @@ export const api = {
     max_position_sec: number;
     completion_ratio: number;
   }) => {
-    await fetch("/api/v1/vault/history", {
+    await fetch(apiUrl("/api/v1/vault/history"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
@@ -186,13 +215,13 @@ export const api = {
     requestJson<PairingChallenge>("/api/v1/companion/pair", { method: "POST" }),
   listCompanionDevices: () => requestJson<PairedDeviceSummary[]>("/api/v1/companion/devices"),
   revokeCompanionDevice: async (id: string) => {
-    const res = await fetch(`/api/v1/companion/devices/${encodeURIComponent(id)}`, {
+    const res = await fetch(apiUrl(`/api/v1/companion/devices/${encodeURIComponent(id)}`), {
       method: "DELETE"
     });
     if (!res.ok) throw new Error(`Failed to revoke device (${res.status})`);
   },
   exportEncryptedBackup: async (passphrase: string): Promise<Blob> => {
-    const res = await fetch("/api/v1/vault/backup", {
+    const res = await fetch(apiUrl("/api/v1/vault/backup"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ passphrase })
@@ -206,7 +235,7 @@ export const api = {
   restoreEncryptedBackup: async (file: File, passphrase: string) => {
     const buf = new Uint8Array(await file.arrayBuffer());
     const vaultHex = Array.from(buf, (b) => b.toString(16).padStart(2, "0")).join("");
-    const res = await fetch("/api/v1/vault/restore", {
+    const res = await fetch(apiUrl("/api/v1/vault/restore"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ passphrase, vault_hex: vaultHex })

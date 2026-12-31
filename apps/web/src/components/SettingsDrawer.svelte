@@ -2,6 +2,7 @@
   import QRCode from "qrcode";
   import {
     api,
+    API_BASE,
     type PairedDeviceSummary,
     type PairingChallenge,
     type Theme
@@ -61,7 +62,8 @@
     try {
       const challenge = await api.issuePairingCode();
       pairing = challenge;
-      const pairUrl = `${window.location.origin}/?pair=${encodeURIComponent(challenge.code)}`;
+      const pairOrigin = API_BASE || window.location.origin;
+      const pairUrl = `${pairOrigin}/?pair=${encodeURIComponent(challenge.code)}`;
       qrSvg = await QRCode.toString(pairUrl, {
         type: "svg",
         margin: 1,

@@ -1,5 +1,6 @@
 <script lang="ts">
   import { api, type Theme } from "../lib/api";
+  import VesperLogo from "./VesperLogo.svelte";
 
   interface Props {
     theme: Theme;
@@ -49,7 +50,7 @@
 <section class="onboarding">
   <div class="card">
     <div class="brand-row">
-      <span class="mark">VESPER</span>
+      <span class="mark"><VesperLogo size={26} />VESPER</span>
       <span class="step-pill">Step {step} of 3</span>
     </div>
 
@@ -169,6 +170,9 @@
   }
 
   .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
     font-family: var(--font-display);
     font-size: 22px;
     font-weight: 700;
