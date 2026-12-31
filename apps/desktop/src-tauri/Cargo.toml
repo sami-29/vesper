@@ -1,0 +1,18 @@
+[workspace]
+
+[package]
+name = "vesper-desktop"
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+description = "Vesper local-first multi-source media desktop application"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+axum = "0.8"
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+vesper-server = { path = "../../../crates/vesper-server" }
+vesper-storage = { path = "../../../crates/vesper-storage" }

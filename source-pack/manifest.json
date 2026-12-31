@@ -1,0 +1,43 @@
+{
+  "pack_id": "vesper-open-media-demo",
+  "name": "Vesper Open Media Reference Pack",
+  "version": "1.1.0",
+  "author": "Vesper",
+  "public_key_hex": null,
+  "signature_hex": null,
+  "sources": [
+    {
+      "id": "demo-peertube",
+      "name": "PeerTube Open Media",
+      "version": "1.0.0",
+      "author": "Vesper",
+      "modes": ["watch"],
+      "allowed_domains": ["framatube.org"],
+      "entry": "plugins/peertube.js",
+      "http_addon_url": null,
+      "signature": null
+    },
+    {
+      "id": "internet-archive",
+      "name": "Internet Archive Movies",
+      "version": "1.0.0",
+      "author": "Vesper",
+      "modes": ["watch"],
+      "allowed_domains": ["archive.org"],
+      "entry": "plugins/internet-archive.js",
+      "http_addon_url": null,
+      "signature": null
+    },
+    {
+      "id": "wikimedia-commons",
+      "name": "Wikimedia Commons Featured",
+      "version": "1.0.0",
+      "author": "Vesper",
+      "modes": ["read"],
+      "allowed_domains": ["commons.wikimedia.org", "upload.wikimedia.org", "thumb.wikimedia.org"],
+      "entry": "plugins/wikimedia-commons.js",
+      "http_addon_url": null,
+      "signature": null
+    }
+  ]
+}

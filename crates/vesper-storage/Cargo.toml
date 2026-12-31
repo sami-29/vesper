@@ -1,0 +1,19 @@
+[package]
+name = "vesper-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aes-gcm = "0.10"
+chrono.workspace = true
+keyring = { version = "3", features = ["windows-native", "apple-native", "sync-secret-service"] }
+rusqlite = { version = "0.32", features = ["bundled", "chrono", "serialize"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+thiserror.workspace = true
+vesper-core = { path = "../vesper-core" }
+
+[dev-dependencies]
+tempfile = "3"

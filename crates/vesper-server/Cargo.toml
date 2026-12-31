@@ -1,0 +1,21 @@
+[package]
+name = "vesper-server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+axum = "0.8"
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+tower-http = { version = "0.6", features = ["cors", "fs"] }
+vesper-core = { path = "../vesper-core" }
+vesper-plugin-runtime = { path = "../vesper-plugin-runtime" }
+vesper-storage = { path = "../vesper-storage" }
+
+[dev-dependencies]
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }

@@ -1,0 +1,10 @@
+# build output
+target/
+
+# editor state
+.idea/
+.DS_Store
+
+# local state: the Sources that are on, the Feeds, the Session, and History
+data/
+.env
