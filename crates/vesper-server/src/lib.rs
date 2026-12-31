@@ -332,6 +332,8 @@ fn record_item_taste_signal(vault: &Vault, key: &ItemKey, signal: TasteSignal) {
     }
 }
 
+type PluginTarget = (SourceManifest, String, Arc<Mutex<HashMap<String, String>>>);
+
 async fn browse(
     State(state): State<Arc<AppState>>,
     Query(params): Query<BrowseParams>,
@@ -342,7 +344,7 @@ async fn browse(
         .and_then(Mode::parse)
         .unwrap_or(Mode::Watch);
 
-    let targets: Vec<(SourceManifest, String, Arc<Mutex<HashMap<String, String>>>)> = {
+    let targets: Vec<PluginTarget> = {
         let guard = state.plugins.lock().unwrap();
         guard
             .values()
@@ -424,7 +426,7 @@ async fn search(
         .and_then(Mode::parse)
         .unwrap_or(Mode::Watch);
 
-    let targets: Vec<(SourceManifest, String, Arc<Mutex<HashMap<String, String>>>)> = {
+    let targets: Vec<PluginTarget> = {
         let guard = state.plugins.lock().unwrap();
         guard
             .values()
